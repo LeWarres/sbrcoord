@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: calc(100dvh - 6rem);
+  min-height: calc(100dvh - 8rem);
   padding-top: clamp(1.5rem, 5vh, 3.5rem);
   overflow: clip;
   background: radial-gradient(ellipse 60% 55% at 50% 45%, #3a0507, transparent);
