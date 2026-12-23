@@ -1,0 +1,16 @@
+<h1>Merch</h1>
+
+<ul>
+  @for (product of products(); track product.photo) {
+    <li>
+      <img [src]="product.photo" width="400" height="400" [alt]="product.name">
+      <h2>{{ product.name }}</h2>
+      <p class="price">${{ product.price | number: '1.0-2' }}</p>
+      <p class="shipping">
+        @if (product.shipping) { Shipping ${{ product.shipping | number: '1.0-2' }} } @else { Shipping gratis }
+      </p>
+    </li>
+  } @empty {
+    <li class="empty">Pronto habrá merch nueva.</li>
+  }
+</ul>

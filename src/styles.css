@@ -1,0 +1,41 @@
+:root {
+  --black: #000;
+  --surface: #120506;
+  --line: #4a1114;
+  --red: #ef3528;
+  --red-mid: #b8141a;
+  --red-deep: #6d070c;
+  --text: #f6efec;
+  --muted: #bfaeaa;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--text);
+  font: 400 1rem/1.5 'Chakra Petch', system-ui, sans-serif;
+}
+
+a { color: inherit; }
+
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The logo file is square with wide black margins; this shows only the lettering. */
+.logo {
+  display: block;
+  aspect-ratio: 840 / 330;
+  object-fit: cover;
+}

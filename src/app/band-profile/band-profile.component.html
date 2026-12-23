@@ -1,0 +1,73 @@
+<audio
+  #audio
+  (play)="playing.set(audio.getAttribute('src'))"
+  (pause)="playing.set(null)"
+  (ended)="playing.set(null)"
+  (error)="fail()"
+></audio>
+
+<a class="back" routerLink="/conocenos">Todas las bandas</a>
+
+@if (band(); as band) {
+  <header>
+    <app-tile [image]="band.image" />
+    <h1>{{ band.name }}</h1>
+  </header>
+
+  <section aria-labelledby="contact-title">
+    <h2 id="contact-title">Redes y contacto</h2>
+    <ul class="links">
+      @for (link of band.socials; track link.url) {
+        <li><a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a></li>
+      }
+      @if (band.email) { <li><a [href]="'mailto:' + band.email">{{ band.email }}</a></li> }
+      @if (!band.email && !band.socials.length) { <li class="muted">Enlaces próximamente.</li> }
+    </ul>
+  </section>
+
+  <section aria-labelledby="singles-title">
+    <h2 id="singles-title">Sencillos</h2>
+    <ul class="tiles">
+      @for (song of singles(); track song.src) {
+        <li>
+          <button
+            type="button"
+            [class.playing]="playing() === song.src"
+            [attr.aria-label]="(playing() === song.src ? 'Pausar ' : 'Reproducir ') + song.title"
+            (click)="toggle(song)"
+          >
+            <app-tile [image]="song.cover">
+              <span class="single">
+                {{ song.title }}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path [attr.d]="playing() === song.src ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z'" />
+                </svg>
+              </span>
+            </app-tile>
+          </button>
+        </li>
+      } @empty {
+        <li class="muted">Sin sencillos por ahora.</li>
+      }
+    </ul>
+    <p role="status">{{ failed() ? 'No se pudo cargar este sencillo.' : '' }}</p>
+  </section>
+
+  <section aria-labelledby="dates-title">
+    <h2 id="dates-title">Fechas</h2>
+    <ul class="tiles">
+      @for (show of shows(); track $index) {
+        <li>
+          <app-tile [image]="show.image">
+            <h3>{{ show.date }}</h3>
+            <p>{{ show.venue }}</p>
+          </app-tile>
+        </li>
+      } @empty {
+        <li class="muted">Sin fechas por ahora.</li>
+      }
+    </ul>
+  </section>
+} @else {
+  <h1>Banda no encontrada</h1>
+}

@@ -1,0 +1,122 @@
+<h1>Administrador</h1>
+<p class="muted">Demo sin usuarios: todo se guarda solo en este navegador.</p>
+
+<section aria-labelledby="proposals-title">
+  <h2 id="proposals-title">Propuestas</h2>
+  <ul class="proposals">
+    @for (proposal of proposals(); track proposal.id) {
+      <li class="proposal" [class]="proposal.status">
+        <h3>{{ longDate(proposal.date) }}</h3>
+        <table>
+          <thead>
+            <tr><th scope="col">Banda</th><th scope="col">Precio</th><th scope="col">Oferta</th></tr>
+          </thead>
+          <tbody>
+            @for (band of proposal.bands; track band.name) {
+              <tr><td>{{ band.name }}</td><td>${{ band.price | number }}</td><td>${{ band.offer | number }}</td></tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">Total</th>
+              <td>${{ priceTotal(proposal) | number }}</td>
+              <td>${{ offerTotal(proposal) | number }}</td>
+            </tr>
+          </tfoot>
+        </table>
+        @if (proposal.message) { <p class="message">{{ proposal.message }}</p> }
+
+        <div class="actions">
+          @if (proposal.status === 'pending') {
+            <button type="button" class="primary" (click)="decide(proposal, 'accepted')">Aceptar</button>
+            <button type="button" (click)="decide(proposal, 'rejected')">Rechazar</button>
+          } @else {
+            <strong>{{ proposal.status === 'accepted' ? 'Aceptada' : 'Rechazada' }}</strong>
+            <button type="button" (click)="decide(proposal, 'pending')">Cambiar</button>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="muted">No hay propuestas. Llegan aquí al presionar Booking en Contrata.</li>
+    }
+  </ul>
+</section>
+
+<datalist id="band-names">
+  @for (band of bands; track band.id) { <option [value]="band.name"></option> }
+</datalist>
+
+<datalist id="country-names">
+  @for (country of countries; track country) { <option [value]="country"></option> }
+</datalist>
+
+<div class="columns">
+  <section aria-labelledby="shows-title">
+    <h2 id="shows-title">Fechas</h2>
+    <form (submit)="addShow($event)">
+      <label>Banda <input name="band" list="band-names" maxlength="80" required></label>
+      <label>Lugar <input name="venue" maxlength="120" required></label>
+      <label>País <input name="country" list="country-names" maxlength="60" required></label>
+      <label>Fecha <input name="date" type="date" [min]="today" required></label>
+      <label>Foto de la banda (opcional) <input name="photo" type="file" accept="image/*"></label>
+      <button type="submit" class="primary">Subir fecha</button>
+      <p role="status">{{ notice()?.form === 'shows' ? notice()?.text : '' }}</p>
+    </form>
+    <ul>
+      @for (show of store.shows.items(); track show.id) {
+        <li class="item">
+          @if (show.photo) { <img [src]="fileUrl(show.photo)" width="64" height="64" alt=""> }
+          <div><strong>{{ show.band }}</strong><span>{{ show.venue }}</span><span>{{ show.country }}</span><span>{{ longDate(show.date) }}</span></div>
+          <button type="button" [attr.aria-label]="'Eliminar fecha de ' + show.band" (click)="remove(store.shows, show.id, show.band)">Eliminar</button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="singles-title">
+    <h2 id="singles-title">Sencillos</h2>
+    <form (submit)="addSingle($event)">
+      <label>Canción <input name="title" maxlength="120" required></label>
+      <label>Banda <input name="band" list="band-names" maxlength="80" required></label>
+      <label>MP3 <input name="audio" type="file" accept="audio/mpeg,.mp3" required></label>
+      <label>Foto del sencillo <input name="cover" type="file" accept="image/*" required></label>
+      <button type="submit" class="primary">Subir sencillo</button>
+      <p role="status">{{ notice()?.form === 'singles' ? notice()?.text : '' }}</p>
+    </form>
+    <ul>
+      @for (single of store.singles.items(); track single.id) {
+        <li class="item">
+          <img [src]="fileUrl(single.cover)" width="64" height="64" alt="">
+          <div><strong>{{ single.title }}</strong><span>{{ single.band }}</span></div>
+          <button type="button" [attr.aria-label]="'Eliminar ' + single.title" (click)="remove(store.singles, single.id, single.title)">Eliminar</button>
+          <audio controls preload="none" [src]="fileUrl(single.audio)" [attr.aria-label]="single.title"></audio>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="merch-title">
+    <h2 id="merch-title">Merch</h2>
+    <form (submit)="addMerch($event)">
+      <label>Producto <input name="name" maxlength="120" required></label>
+      <label>Precio ($) <input name="price" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+      <label>Shipping ($) <input name="shipping" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+      <label>Foto <input name="photo" type="file" accept="image/*" required></label>
+      <button type="submit" class="primary">Subir merch</button>
+      <p role="status">{{ notice()?.form === 'merch' ? notice()?.text : '' }}</p>
+    </form>
+    <ul>
+      @for (product of store.merch.items(); track product.id) {
+        <li class="item">
+          <img [src]="fileUrl(product.photo)" width="64" height="64" alt="">
+          <div>
+            <strong>{{ product.name }}</strong>
+            <span>${{ product.price | number: '1.0-2' }}</span>
+            <span>Shipping ${{ product.shipping | number: '1.0-2' }}</span>
+          </div>
+          <button type="button" [attr.aria-label]="'Eliminar ' + product.name" (click)="remove(store.merch, product.id, product.name)">Eliminar</button>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

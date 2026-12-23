@@ -1,0 +1,34 @@
+footer { border-top: 1px solid var(--red-mid); background: var(--surface); }
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.5rem;
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 3rem var(--gutter) 2.5rem;
+}
+.brand { grid-column: 1 / -1; }
+
+@media (min-width: 900px) {
+  .columns { grid-template-columns: 2fr 1fr 1.25fr 1fr; gap: 3rem; }
+  .brand { grid-column: auto; }
+}
+
+/* The logo file has a black background; lighten drops it over the footer colour. */
+.brand img { width: 13rem; height: auto; margin-left: -0.5rem; mix-blend-mode: lighten; }
+.brand p { max-width: 18rem; margin: 0.75rem 0 0; color: var(--muted); }
+
+nav { display: flex; flex-direction: column; align-items: flex-start; }
+h2 { margin: 0 0 0.5rem; font-size: 1.125rem; line-height: 1.3; }
+nav a { padding: 0.5rem 0; color: var(--muted); text-decoration: none; transition: color 150ms; }
+nav a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 0.25em; }
+
+small {
+  display: block;
+  padding: 1.25rem var(--gutter);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}

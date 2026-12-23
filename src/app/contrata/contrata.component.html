@@ -1,0 +1,111 @@
+<h1 class="sr-only">Contrata</h1>
+
+<form (submit)="book($event)">
+  <section class="bands" aria-labelledby="bands-title">
+    <h2 id="bands-title">Bandas</h2>
+    <p class="hint">Arrastra una banda al cartel o tócala para agregarla.</p>
+    <!-- Keyboard users add bands with the + menu on the poster. -->
+    <ul>
+      @for (band of available(); track band.id) {
+        <li draggable="true" (dragstart)="drag($event, band.id)" (dragend)="dragging.set(false)" (click)="place(band.id)">
+          {{ band.name }}
+        </li>
+      } @empty {
+        <li class="none">Todas están en el cartel.</li>
+      }
+    </ul>
+  </section>
+
+  <section class="poster-area" aria-labelledby="poster-title">
+    <h2 id="poster-title">Cartel</h2>
+    <div class="poster" [class.dragging]="dragging()" (dragover)="$event.preventDefault()" (drop)="drop($event)">
+      <label class="date">
+        <span>Fecha</span>
+        <input #date type="date" name="date" required [min]="today" (click)="date.showPicker()">
+      </label>
+
+      <ol>
+        @for (slot of lineup(); track slot.band.id) {
+          <li
+            class="band"
+            draggable="true"
+            (dragstart)="drag($event, slot.band.id)"
+            (dragend)="dragging.set(false)"
+            (dragover)="$event.preventDefault()"
+            (drop)="drop($event, $index)"
+          >
+            <span>{{ slot.band.name }}</span>
+            <button type="button" class="remove" [attr.aria-label]="'Quitar ' + slot.band.name" (click)="remove(slot.band.id)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+            </button>
+          </li>
+        }
+        @if (available().length) {
+          <li>
+            <details #menu>
+              <summary aria-label="Agregar banda">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" /></svg>
+              </summary>
+              <div class="menu">
+                @for (band of available(); track band.id) {
+                  <button type="button" (click)="place(band.id); menu.open = false">{{ band.name }}</button>
+                }
+              </div>
+            </details>
+          </li>
+        }
+        @for (row of blankRows(); track row) {
+          <li aria-hidden="true"></li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="deal" aria-label="Propuesta">
+    <h2>Precio</h2>
+    <dl>
+      @for (slot of lineup(); track slot.band.id) {
+        <div><dt>{{ slot.band.name }}</dt><dd>${{ slot.band.price | number }}</dd></div>
+      } @empty {
+        <div><dt class="hint">Agrega bandas para ver precios.</dt></div>
+      }
+      <div class="total"><dt>Total</dt><dd>${{ total() | number }}</dd></div>
+    </dl>
+
+    <h2>Precio oferta</h2>
+    @for (slot of lineup(); track slot.band.id) {
+      <label class="offer">
+        <span>{{ slot.band.name }}</span>
+        <span class="money">
+          $<input
+            #offer
+            type="number"
+            inputmode="numeric"
+            min="1"
+            step="1"
+            required
+            [attr.aria-label]="'Oferta para ' + slot.band.name"
+            [value]="slot.offer"
+            (input)="setOffer(slot.band.id, offer.valueAsNumber)"
+          >
+        </span>
+      </label>
+    }
+    <p class="total"><span>Total oferta</span><output>${{ offerTotal() | number }}</output></p>
+
+    <label class="message">
+      <span>Mensaje</span>
+      <textarea #text name="message" rows="5" [maxLength]="maxMessage" [value]="message()" (input)="message.set(text.value)"></textarea>
+      <small>{{ message().length }} / {{ maxMessage }}</small>
+    </label>
+
+    <button type="submit" class="book">Booking</button>
+    <p class="status" role="status">
+      @switch (status()) {
+        @case ('sent') { Se mandó tu propuesta de Bookeo }
+        @case ('error') { No se pudo mandar tu propuesta. Intenta de nuevo. }
+        @case ('no-bands') { Agrega al menos una banda al cartel. }
+      }
+    </p>
+  </section>
+</form>

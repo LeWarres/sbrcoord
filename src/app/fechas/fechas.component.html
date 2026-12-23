@@ -1,0 +1,39 @@
+<h1>Fechas</h1>
+
+<search>
+  <label>
+    A partir de
+    <input #date type="date" [min]="today" [value]="from()" (input)="from.set(date.value)">
+  </label>
+  <label>
+    País
+    <select #place (change)="country.set(place.value)">
+      <option value="" [selected]="!country()">Todos los países</option>
+      @for (name of countries(); track name) {
+        <option [value]="name" [selected]="name === country()">{{ name }}</option>
+      }
+    </select>
+  </label>
+  @if (from() || country()) { <button type="button" (click)="clear()">Limpiar</button> }
+</search>
+
+<p role="status">{{ shows().length === 1 ? '1 fecha' : shows().length + ' fechas' }}</p>
+
+<ol>
+  @for (show of shows(); track $index) {
+    <li>
+      <div class="photo" [style.background-image]="show.image ? 'url(' + show.image + ')' : null"></div>
+      <time [attr.datetime]="show.isoDate">{{ show.date }}</time>
+      <h2>
+        @if (findBand(show.band); as band) {
+          <a [routerLink]="['/conocenos', band.id]">{{ show.band }}</a>
+        } @else {
+          {{ show.band }}
+        }
+      </h2>
+      <p>{{ show.venue }}<br>{{ show.country }}</p>
+    </li>
+  } @empty {
+    <li class="empty">No hay fechas con esa búsqueda.</li>
+  }
+</ol>

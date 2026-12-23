@@ -1,0 +1,54 @@
+<h1 class="sr-only">Sabrok Records</h1>
+
+<section class="shows" aria-labelledby="shows-title">
+  <h2 id="shows-title" class="sr-only">Próximas fechas</h2>
+
+  <button type="button" class="arrow" aria-label="Fechas anteriores" (click)="move(-1)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+  </button>
+
+  <ul #track tabindex="0" aria-label="Carrusel de fechas">
+    @for (show of shows(); track $index) {
+      <li>
+        <app-tile [image]="show.image">
+          <h3>{{ show.band }}</h3>
+          <p>{{ show.venue }}</p>
+          <p>{{ show.date }}</p>
+        </app-tile>
+      </li>
+    } @empty {
+      <li>Pronto habrá nuevas fechas.</li>
+    }
+  </ul>
+
+  <button type="button" class="arrow" aria-label="Fechas siguientes" (click)="move(1)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
+  </button>
+</section>
+
+<section class="doors" [class.open]="doorsOpen()" (animationend)="enter()" aria-label="Descubre Sabrok Records">
+  @for (side of ['left', 'right']; track side) {
+    <div class="leaf" [class]="side" aria-hidden="true">
+      <svg viewBox="0 0 300 480" preserveAspectRatio="none">
+        <defs>
+          <linearGradient [attr.id]="'wood-' + side" x1="0" x2="1">
+            <stop offset="0" stop-color="#6d070c" />
+            <stop offset=".55" stop-color="#c0181c" />
+            <stop offset="1" stop-color="#8c0a0f" />
+          </linearGradient>
+        </defs>
+        <path class="slab" [attr.fill]="'url(#wood-' + side + ')'" d="M4 476V190C8 84 88 4 178 4c76 0 118 62 118 146v326H4Z" />
+        <path class="planks" d="M76 60v414M150 8v466M224 14v460" />
+        <path class="panel" d="M36 262v-66C40 112 104 40 176 40c56 0 88 48 88 112v110Z" />
+        <path class="panel" d="M36 300h228v146H36Z" />
+        <path class="iron" d="M0 214h176l22-16-8 24 8 24-22-16H0ZM0 396h176l22-16-8 24 8 24-22-16H0Z" />
+        <circle class="ring" cx="258" cy="306" r="17" />
+        <circle class="stud" cx="258" cy="286" r="7" />
+      </svg>
+    </div>
+  }
+
+  <button type="button" class="discover" [disabled]="doorsOpen()" (click)="openDoors()">
+    Descubre
+  </button>
+</section>

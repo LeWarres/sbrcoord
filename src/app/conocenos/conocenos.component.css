@@ -1,0 +1,17 @@
+:host { display: grid; gap: 3rem; max-width: 84rem; margin: 0 auto; padding: 2rem var(--gutter) 3rem; }
+
+section { text-align: center; }
+h2 { margin: 0 0 1.25rem; font-size: 1.75rem; font-style: italic; line-height: 1.2; }
+
+ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+li { flex: 0 1 17rem; min-width: 0; text-align: left; }
+li > a { display: block; height: 100%; text-decoration: none; }
+li > a app-tile { transition: border-color 150ms; }
+li > a:hover app-tile { border-color: var(--red); }
+
+h3 { margin: 0; font-size: 1.5rem; font-style: italic; line-height: 1.15; }
+p { margin: 0; }
+.empty { flex: none; color: var(--muted); }
+.more { display: inline-block; margin-top: 0.75rem; padding: 0.625rem; }
+
+@media (max-width: 599px) { li { flex-basis: 100%; } .empty { flex-basis: auto; } }

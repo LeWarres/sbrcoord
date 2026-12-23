@@ -1,0 +1,48 @@
+<h1 class="sr-only">Conócenos</h1>
+
+<ng-template #bandList let-bands>
+  <ul>
+    @for (band of bands; track band.id) {
+      <li>
+        <a [routerLink]="['/conocenos', band.id]">
+          <app-tile [image]="band.image"><h3>{{ band.name }}</h3></app-tile>
+        </a>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<section aria-labelledby="new-title">
+  <h2 id="new-title">Nuevas Bandas</h2>
+  <ng-container *ngTemplateOutlet="bandList; context: { $implicit: newBands }" />
+</section>
+
+<section aria-labelledby="shows-title">
+  <h2 id="shows-title">Próximos Shows</h2>
+  <ul>
+    @for (show of shows().slice(0, 4); track $index) {
+      <li>
+        <ng-template #tile>
+          <app-tile [image]="show.image">
+            <h3>{{ show.band }}</h3>
+            <p>{{ show.venue }}</p>
+            <p>{{ show.date }}</p>
+          </app-tile>
+        </ng-template>
+        @if (findBand(show.band); as band) {
+          <a [routerLink]="['/conocenos', band.id]"><ng-container *ngTemplateOutlet="tile" /></a>
+        } @else {
+          <ng-container *ngTemplateOutlet="tile" />
+        }
+      </li>
+    } @empty {
+      <li class="empty">Pronto habrá nuevas fechas.</li>
+    }
+  </ul>
+  @if (shows().length > 4) { <a class="more" routerLink="/fechas">Ver todas las fechas</a> }
+</section>
+
+<section aria-labelledby="signed-title">
+  <h2 id="signed-title">Bandas Firmadas</h2>
+  <ng-container *ngTemplateOutlet="bandList; context: { $implicit: signedBands }" />
+</section>

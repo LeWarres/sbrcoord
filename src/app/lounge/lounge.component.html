@@ -1,0 +1,152 @@
+<h1 class="sr-only">Descubre</h1>
+
+<audio
+  #audio
+  preload="metadata"
+  [src]="song().src"
+  [volume]="volume()"
+  [muted]="muted()"
+  (loadedmetadata)="loaded()"
+  (timeupdate)="time.set(audio.currentTime)"
+  (play)="playing.set(true)"
+  (pause)="playing.set(false)"
+  (ended)="ended()"
+  (error)="fail()"
+></audio>
+
+<section class="player" aria-label="Reproductor">
+  <button type="button" class="skip" aria-label="Canción anterior" (click)="change(-1)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M20 5l-7 7 7 7" /></svg>
+  </button>
+
+  <div class="card">
+    <img class="cover" [src]="song().cover" width="120" height="120" alt="">
+    <div class="info" aria-live="polite">
+      <h2>{{ song().title }}</h2>
+      <p>{{ song().band }}</p>
+      @if (failed()) { <p class="error">No se pudo cargar esta canción.</p> }
+    </div>
+
+    <div class="progress">
+      <input
+        #bar
+        type="range"
+        min="0"
+        step="0.1"
+        aria-label="Posición de la canción"
+        [max]="duration()"
+        [value]="time()"
+        [attr.aria-valuetext]="clock(time()) + ' de ' + clock(duration())"
+        (input)="seek(bar.valueAsNumber)"
+      >
+      <span>{{ clock(time()) }} / {{ clock(duration()) }}</span>
+    </div>
+
+    <div class="controls">
+      <button type="button" aria-label="Retroceder 10 segundos" (click)="seek(time() - 10)">−10</button>
+      <button type="button" class="play" [attr.aria-label]="playing() ? 'Pausar' : 'Reproducir'" (click)="toggle()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="playing() ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z'" />
+        </svg>
+      </button>
+      <button type="button" aria-label="Adelantar 10 segundos" (click)="seek(time() + 10)">+10</button>
+      <button type="button" class="mute" aria-label="Silenciar" [attr.aria-pressed]="muted()" (click)="muted.set(!muted())">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="solid" d="M3 9h4l5-4v14l-5-4H3z" />
+          <path [attr.d]="muted() ? 'm16 9 6 6m0-6-6 6' : 'M15.5 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12'" />
+        </svg>
+      </button>
+      <input
+        #vol
+        class="volume"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        aria-label="Volumen"
+        [value]="muted() ? 0 : volume()"
+        (input)="setVolume(vol.valueAsNumber)"
+      >
+    </div>
+  </div>
+
+  <button type="button" class="skip" aria-label="Canción siguiente" (click)="change(1)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7M12 5l7 7-7 7" /></svg>
+  </button>
+</section>
+
+<details class="socials">
+  <summary>Redes sociales</summary>
+  <ul>
+    @for (link of socials(); track link.url) {
+      <li><a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a></li>
+    } @empty {
+      <li>Enlaces próximamente</li>
+    }
+  </ul>
+</details>
+
+<!-- First-person view: the visitor is sitting in the armchair. The right half mirrors the left. -->
+<svg class="seat" viewBox="0 0 1200 500" aria-hidden="true">
+  <defs>
+    <linearGradient id="arm" x1="0" x2="1">
+      <stop offset="0" stop-color="#4d0509" />
+      <stop offset=".45" stop-color="#d0201f" />
+      <stop offset="1" stop-color="#7a090e" />
+    </linearGradient>
+    <linearGradient id="cushion" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#b8141a" />
+      <stop offset="1" stop-color="#4d0509" />
+    </linearGradient>
+    <linearGradient id="denim" x1="0" x2="1">
+      <stop offset="0" stop-color="#08080a" />
+      <stop offset=".5" stop-color="#2b292d" />
+      <stop offset="1" stop-color="#0b0a0c" />
+    </linearGradient>
+    <linearGradient id="leather" x1="0" x2="1">
+      <stop offset="0" stop-color="#050505" />
+      <stop offset=".4" stop-color="#3a3639" />
+      <stop offset="1" stop-color="#0a090a" />
+    </linearGradient>
+    <radialGradient id="floor">
+      <stop offset="0" stop-color="#8c1013" />
+      <stop offset="1" stop-color="#8c1013" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="600" cy="230" rx="520" ry="190" fill="url(#floor)" />
+  <path fill="url(#cushion)" stroke="#2a0204" stroke-width="4" d="M270 392Q600 420 930 392V500H270Z" />
+  <path class="piping" d="M280 410Q600 438 920 410" />
+
+  <g id="half">
+    <!-- boot -->
+    <g transform="rotate(-7 500 200)">
+      <path fill="#1b1719" stroke="#a3282a" stroke-width="2" d="M436 232C426 150 440 62 498 60s74 86 64 172Z" />
+      <path fill="url(#leather)" d="M446 236C438 156 450 74 498 72s64 82 54 164Z" />
+      <path class="seam" d="M452 140Q498 112 546 140" />
+      <path class="lace" d="m474 150 50 14m0-14-50 14m-2 6 54 14m0-14-54 14m-2 6 58 14m0-14-58 14" />
+    </g>
+    <!-- trouser leg -->
+    <path fill="url(#denim)" stroke="#6d1a1d" stroke-width="2" d="M424 226Q492 246 566 218C572 300 590 400 592 500H376C388 410 414 320 424 226Z" />
+    <path class="fold" d="M426 242Q494 262 566 234M440 300q50 24 96 6M424 366q34 22 74 14M560 340q-26 24-58 24" />
+
+    <!-- armrest -->
+    <path fill="url(#arm)" stroke="#2a0204" stroke-width="5" d="M40 500C48 350 74 170 132 132c50-30 142-28 178 6 40 40 26 210 30 362Z" />
+    <path class="piping" d="M66 500C74 360 96 196 146 156c40-26 112-24 142 4 32 34 22 200 26 340" />
+
+    <!-- sleeve and hand -->
+    <path fill="#0c0b0d" stroke="#3a3639" stroke-width="2" d="M176 352Q222 334 268 350C274 400 270 450 266 500H128C140 440 162 396 176 352Z" />
+    <g class="hand">
+      <g class="edge">
+        <path d="M193 262Q178 226 176 196M209 250Q200 206 200 168M230 246Q228 198 230 156M250 250Q256 208 258 172M256 306Q286 282 296 244" />
+      </g>
+      <path class="skin" d="M182 258C200 238 246 236 262 254c10 24 8 44-2 62l-4 34q-34-12-70 2C188 318 178 292 182 258Z" />
+      <g class="fingers">
+        <path d="M193 262Q178 226 176 196M209 250Q200 206 200 168M230 246Q228 198 230 156M250 250Q256 208 258 172M256 306Q286 282 296 244" />
+      </g>
+      <path class="crease" d="M203 270q-2-14-7-22M221 262q0-12-3-22M241 262q2-12 2-20M182 222h11M203 200h11M224 192h13M250 204l12 2" />
+      <path class="nail" d="M175 190v5M200 161v6M230 149v6M259 165l-1 6M298 237l-2 6" />
+    </g>
+  </g>
+  <use href="#half" transform="matrix(-1 0 0 1 1200 0)" />
+</svg>

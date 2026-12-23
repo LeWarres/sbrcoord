@@ -1,0 +1,10 @@
+<h1>Únete</h1>
+
+<form (submit)="send($event)" (input)="sent.set(false)">
+  <label>Nombre del proyecto <input name="project" maxlength="120" required></label>
+  <label>Contacto <input name="contact" maxlength="120" placeholder="Correo o teléfono" required></label>
+  <label>Redes sociales <textarea name="socials" rows="3" maxlength="500" placeholder="Un enlace o usuario por línea" required></textarea></label>
+  <label>Video demostración <input name="video" type="url" maxlength="300" placeholder="https://" required></label>
+  <button type="submit">Enviar propuesta</button>
+  <p role="status">{{ sent() ? 'Se mandó tu propuesta, te contactaremos.' : '' }}</p>
+</form>
